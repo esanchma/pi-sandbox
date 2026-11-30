@@ -1,0 +1,16 @@
+{
+  "name": "pi-sandbox",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "bun build --compile --no-compile-autoload-dotenv --no-compile-autoload-bunfig --outfile dist/pi-sandbox src/cli.ts",
+    "install:local": "bun run build && install -D -m 755 dist/pi-sandbox \"$HOME/.local/bin/pi-sandbox\"",
+    "check": "tsc --noEmit",
+    "test": "bun run check && bun run build && bun test"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.4",
+    "typescript": "^7.0.2"
+  }
+}
