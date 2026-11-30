@@ -12,7 +12,7 @@ bun run test
 bun run install:local
 ```
 
-The last command builds and installs `~/.local/bin/pi-sandbox`. At runtime, `pi`, `bwrap`, `socat`, `setpriv`, and `env` must be in `PATH`. The `bubble-proxy` executable is not required. Bubblewrap must be able to create an unprivileged network namespace on this machine.
+The last command builds and installs `~/.local/bin/pi-sandbox`. At runtime, `pi`, `bwrap`, `socat`, `setpriv`, and `env` must be in `PATH`. Bubblewrap must be able to create an unprivileged network namespace on this machine.
 
 From a project, run:
 
