@@ -65,6 +65,11 @@ shift 2
 [[ "$1" == 'arg with spaces' && "$2" == '--version' ]]
 [[ "$PI_SANDBOX_PROJECT_DIR" == "$PWD" && -z "\${PI_SAFE_PROJECT_DIR+x}" ]]
 [[ -r "$PI_SANDBOX_NETWORK_RULES_FILE" && -r "$PI_SANDBOX_GLOBAL_NETWORK_RULES_FILE" && -r "$PI_SANDBOX_MCP_CONFIG_FILE" ]]
+[[ "$PLAYWRIGHT_MCP_PROXY_SERVER" == http://127.0.0.1:3128 ]]
+[[ "$PLAYWRIGHT_MCP_SANDBOX" == false ]]
+[[ "$CHROME_CONFIG_HOME" == /tmp/pi-sandbox.*/chrome-config && -d "$CHROME_CONFIG_HOME" && -w "$CHROME_CONFIG_HOME" ]]
+[[ "$(stat -c %a "$CHROME_CONFIG_HOME")" == 700 && "$XDG_CONFIG_HOME" == '${config}' ]]
+printf chromium-config > "$CHROME_CONFIG_HOME/test"
 printf success > '${extra}/written'
 printf project > project-written
 if printf x > .connect 2>/dev/null; then exit 21; fi
@@ -80,10 +85,15 @@ if curl -fsS --max-time 2 --noproxy '*' http://127.0.0.1:${allowed.port}/ >/dev/
 exit 37
 `);
     env.PI_SAFE_PROJECT_DIR = 'should-be-unset';
+    env.PLAYWRIGHT_MCP_PROXY_SERVER = 'http://127.0.0.1:9999';
+    env.PLAYWRIGHT_MCP_SANDBOX = 'true';
+    env.CHROME_CONFIG_HOME = '/should-be-overridden';
     const result = await run('arg with spaces', '--version');
     expect(result.status).toBe(37);
     const promptPath = readFileSync(join(project, 'prompt-path'), 'utf8');
-    expect(readFileSync(join(project, 'prompt-seen'), 'utf8')).toContain('This session runs inside a Bubblewrap sandbox launched by pi-sandbox.');
+    const prompt = readFileSync(join(project, 'prompt-seen'), 'utf8');
+    expect(prompt).toContain('This session runs inside a Bubblewrap sandbox launched by pi-sandbox.');
+    expect(prompt).toContain('launches Chromium without its own sandbox');
     expect(() => lstatSync(join(env.TMPDIR, basename(dirname(promptPath)), basename(promptPath)))).toThrow();
     expect(readFileSync(join(extra, 'written'), 'utf8')).toBe('success');
     expect(readFileSync(join(project, 'project-written'), 'utf8')).toBe('project');
