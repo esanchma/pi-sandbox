@@ -83,7 +83,7 @@ export function prepare(project: string, home: string, workdir: string) {
   const hasConnect = optionalRegularFile(connect);
   if (hasConnect) copyPrivate(connect, connectSnapshot); else writeFileSync(connectSnapshot, '', { mode: 0o600 });
 
-  const globalDir = join(configHome, 'pi-safe');
+  const globalDir = join(configHome, 'pi-sandbox');
   const globalFile = join(globalDir, 'connect');
   const globalSnapshot = join(workdir, 'global-connect');
   const globalResolved = optionalDirectory(globalDir);

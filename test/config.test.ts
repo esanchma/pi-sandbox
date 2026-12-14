@@ -38,11 +38,12 @@ test('missing optional policies become private empty snapshots', () => {
 
 test('copies existing snapshots with private permissions', () => {
   mkdirSync(join(home, '.pi/agent'), { recursive: true });
-  mkdirSync(join(process.env.XDG_CONFIG_HOME!, 'pi-safe'), { recursive: true });
+  mkdirSync(join(process.env.XDG_CONFIG_HOME!, 'pi-sandbox'), { recursive: true });
   writeFileSync(join(project, '.connect'), 'example.org:443\n', { mode: 0o644 });
-  writeFileSync(join(process.env.XDG_CONFIG_HOME!, 'pi-safe/connect'), 'example.net:443\n', { mode: 0o644 });
+  writeFileSync(join(process.env.XDG_CONFIG_HOME!, 'pi-sandbox/connect'), 'example.net:443\n', { mode: 0o644 });
   writeFileSync(join(home, '.pi/agent/mcp.json'), '{}', { mode: 0o644 });
   const config = prepare(project, home, work);
+  expect(readFileSync(config.globalSnapshot, 'utf8')).toBe('example.net:443\n');
   for (const file of [config.connectSnapshot, config.globalSnapshot, config.mcpSnapshot]) {
     expect(lstatSync(file).mode & 0o777).toBe(0o600);
   }
@@ -61,6 +62,6 @@ test('rejects dangling MCP and global-policy symlinks', () => {
   expect(() => prepare(project, home, work)).toThrow();
   rmSync(join(home, '.pi/agent/mcp.json'));
   mkdirSync(process.env.XDG_CONFIG_HOME!, { recursive: true });
-  symlinkSync(join(root, 'missing'), join(process.env.XDG_CONFIG_HOME!, 'pi-safe'));
+  symlinkSync(join(root, 'missing'), join(process.env.XDG_CONFIG_HOME!, 'pi-sandbox'));
   expect(() => prepare(project, home, work)).toThrow('global policy directory');
 });

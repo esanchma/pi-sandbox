@@ -47,7 +47,7 @@ export function sandboxArgs(project: string, home: string, config: Config, socke
     '--ro-bind', connectSnapshot, join(privateDir, '.connect'), '--ro-bind', globalSnapshot, join(privateDir, 'global-connect'), '--ro-bind', mcpSnapshot, join(privateDir, 'mcp.json'),
     '--ro-bind', promptFile, join(privateDir, 'system-prompt.txt'),
     ...['http_proxy', 'https_proxy', 'HTTP_PROXY', 'HTTPS_PROXY', 'PLAYWRIGHT_MCP_PROXY_SERVER'].flatMap(key => ['--setenv', key, 'http://127.0.0.1:3128']),
-    ...['NO_PROXY', 'no_proxy', 'ALL_PROXY', 'all_proxy', 'PI_SAFE_PROJECT_DIR', 'PI_SAFE_ADDITIONAL_WRITABLE_PATHS', 'PI_SAFE_NETWORK_RULES_FILE', 'PI_SAFE_GLOBAL_NETWORK_RULES_FILE', 'PI_SAFE_MCP_CONFIG_FILE'].flatMap(key => ['--unsetenv', key]),
+    ...['NO_PROXY', 'no_proxy', 'ALL_PROXY', 'all_proxy'].flatMap(key => ['--unsetenv', key]),
     '--setenv', 'CHROME_CONFIG_HOME', join(privateDir, 'chrome-config'), '--setenv', 'PLAYWRIGHT_MCP_SANDBOX', 'false',
     '--setenv', 'PS1', 'sandbox$ ', '--setenv', 'BUBBLEWRAP_SANDBOX', '1',
     '--setenv', 'PI_SANDBOX_PROJECT_DIR', project, '--setenv', 'PI_SANDBOX_ADDITIONAL_WRITABLE_PATHS', paths,

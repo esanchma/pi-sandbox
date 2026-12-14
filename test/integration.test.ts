@@ -49,7 +49,7 @@ describe('compiled launcher with real bubblewrap and embedded proxy', () => {
     const extra = join(root, 'extra path'); mkdirSync(extra);
     writeFileSync(join(project, '.sandbox'), `${extra}\n`);
     writeFileSync(join(project, '.connect'), `private 127.0.0.1:${allowed.port}\nlocalhost:${allowed.port}\n`);
-    mkdirSync(join(config, 'pi-safe')); writeFileSync(join(config, 'pi-safe/connect'), `private 127.0.0.1:${denied.port}\n`);
+    mkdirSync(join(config, 'pi-sandbox')); writeFileSync(join(config, 'pi-sandbox/connect'), `private 127.0.0.1:${denied.port}\n`);
     writeFileSync(join(home, '.pi/agent/mcp.json'), JSON.stringify({ mcpServers: { local: { url: `http://127.0.0.1:${mcp.port}/mcp` } } }));
     executable(join(bin, 'pi'), `#!/bin/bash
 set -eu
@@ -57,13 +57,12 @@ set -eu
 [[ "$2" == /tmp/pi-sandbox.*/system-prompt.txt && -r "$2" ]]
 [[ "$(stat -c %a "$2")" == 600 ]]
 grep -q PI_SANDBOX_PROJECT_DIR "$2"
-if grep -q PI_SAFE_PROJECT_DIR "$2"; then exit 26; fi
 if printf x > "$2" 2>/dev/null; then exit 27; fi
 printf '%s' "$2" > prompt-path
 cp "$2" prompt-seen
 shift 2
 [[ "$1" == 'arg with spaces' && "$2" == '--version' ]]
-[[ "$PI_SANDBOX_PROJECT_DIR" == "$PWD" && -z "\${PI_SAFE_PROJECT_DIR+x}" ]]
+[[ "$PI_SANDBOX_PROJECT_DIR" == "$PWD" ]]
 [[ -r "$PI_SANDBOX_NETWORK_RULES_FILE" && -r "$PI_SANDBOX_GLOBAL_NETWORK_RULES_FILE" && -r "$PI_SANDBOX_MCP_CONFIG_FILE" ]]
 [[ "$PLAYWRIGHT_MCP_PROXY_SERVER" == http://127.0.0.1:3128 ]]
 [[ "$PLAYWRIGHT_MCP_SANDBOX" == false ]]
@@ -84,7 +83,6 @@ if printf x > '${root}/outside' 2>/dev/null; then exit 23; fi
 if curl -fsS --max-time 2 --noproxy '*' http://127.0.0.1:${allowed.port}/ >/dev/null 2>&1; then exit 24; fi
 exit 37
 `);
-    env.PI_SAFE_PROJECT_DIR = 'should-be-unset';
     env.PLAYWRIGHT_MCP_PROXY_SERVER = 'http://127.0.0.1:9999';
     env.PLAYWRIGHT_MCP_SANDBOX = 'true';
     env.CHROME_CONFIG_HOME = '/should-be-overridden';
@@ -112,7 +110,7 @@ exit 37
     const originalGlobal = `private 127.0.0.1:${denied.port}\n`;
     const originalMcp = '{"mcpServers":{}}\n';
     writeFileSync(join(project, '.connect'), originalProject);
-    writeFileSync(join(config, 'pi-safe/connect'), originalGlobal);
+    writeFileSync(join(config, 'pi-sandbox/connect'), originalGlobal);
     writeFileSync(join(home, '.pi/agent/mcp.json'), originalMcp);
     executable(join(bin, 'pi'), `#!/bin/bash\ntouch snapshot-ready\nwhile [[ ! -e snapshot-go ]]; do sleep 0.05; done\ncat .connect > seen-project\ncat "$PI_SANDBOX_GLOBAL_NETWORK_RULES_FILE" > seen-global\ncat "$PI_SANDBOX_MCP_CONFIG_FILE" > seen-mcp\n`);
     const child = Bun.spawn([binary], { cwd: project, env, stdin: 'ignore', stdout: 'ignore', stderr: 'pipe' });
@@ -123,7 +121,7 @@ exit 37
     try {
       expect(ready).toBe(true);
       writeFileSync(join(project, '.connect'), '# changed\n');
-      writeFileSync(join(config, 'pi-safe/connect'), '# changed\n');
+      writeFileSync(join(config, 'pi-sandbox/connect'), '# changed\n');
       writeFileSync(join(home, '.pi/agent/mcp.json'), '{"changed":true}');
       writeFileSync(join(project, 'snapshot-go'), '');
       const [status, stderr] = await Promise.all([child.exited, new Response(child.stderr).text()]);

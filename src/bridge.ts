@@ -1,5 +1,5 @@
-// The small in-sandbox supervisor keeps the TTY and Linux parent-death signals
-// used by pi-safe. Arguments are passed separately, never interpolated.
+// The small in-sandbox supervisor preserves the TTY and Linux parent-death signals.
+// Arguments are passed separately, never interpolated.
 export const bridge = String.raw`
 socat=$1; setpriv=$2; socket=$3; log=$4
 shift 4

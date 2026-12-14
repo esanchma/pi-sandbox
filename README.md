@@ -1,6 +1,6 @@
 # pi-sandbox
 
-Pi launcher for this Linux machine. It uses Bubblewrap and a built-in proxy to run Pi with limited access to the file system and network. It can coexist with `pi-safe` and does not modify it.
+Pi launcher for this Linux machine. It uses Bubblewrap and a built-in proxy to run Pi with limited access to the file system and network.
 
 ## Installation and usage
 
@@ -20,17 +20,17 @@ From a project, run:
 pi-sandbox [Pi arguments]
 ```
 
-Arguments are passed to Pi. For example, `pi-sandbox --version` shows the Pi version inside the sandbox. `pi-safe` remains available for comparing the two launchers.
+Arguments are passed to Pi. For example, `pi-sandbox --version` shows the Pi version inside the sandbox.
 
 ## Files and policy
 
 - `.sandbox` contains additional writable paths, one per line. It accepts absolute paths, paths relative to the project, and paths starting with `~/`. Empty lines and lines starting with `#` are ignored. Paths must exist.
-- `.connect` contains the project's network policy. The built-in proxy combines it with `${XDG_CONFIG_HOME:-~/.config}/pi-safe/connect` and the destinations in `~/.pi/agent/mcp.json`.
+- `.connect` contains the project's network policy. The built-in proxy combines it with `${XDG_CONFIG_HOME:-~/.config}/pi-sandbox/connect` and the destinations in `~/.pi/agent/mcp.json`.
 - Network policies and MCP configuration are copied at startup. Later changes require restarting the sandbox. Existing `.sandbox` and `.connect` files are mounted read-only.
 - The project, `~/.pi`, `~/.cache`, `~/.npm`, `~/.local/share/kvstore`, and `~/.local/share/session-rag` are mounted read-write. The rest of `/` is initially mounted read-only, and `/tmp` is temporary. Paths in `.sandbox` can change these restrictions.
 - Each session's logs are stored in `${XDG_STATE_HOME:-~/.local/state}/pi-sandbox/session.*/`, in the files `proxy.log` and `socat.log`.
 
-Inside the sandbox, `PI_SANDBOX_PROJECT_DIR`, `PI_SANDBOX_ADDITIONAL_WRITABLE_PATHS`, `PI_SANDBOX_NETWORK_RULES_FILE`, `PI_SANDBOX_GLOBAL_NETWORK_RULES_FILE`, and `PI_SANDBOX_MCP_CONFIG_FILE` are exposed. The last variable points to a copy that may contain secrets. The equivalent `PI_SAFE_*` variables are not exposed.
+Inside the sandbox, `PI_SANDBOX_PROJECT_DIR`, `PI_SANDBOX_ADDITIONAL_WRITABLE_PATHS`, `PI_SANDBOX_NETWORK_RULES_FILE`, `PI_SANDBOX_GLOBAL_NETWORK_RULES_FILE`, and `PI_SANDBOX_MCP_CONFIG_FILE` are exposed. The last variable points to a copy that may contain secrets.
 
 Network rules use `host:port` for public addresses or `private host:port` to also allow private addresses. The `private` rules accept IP literals, with IPv6 addresses in brackets. MCP HTTP(S) destinations also allow private addresses. Each rule authorizes the entire host and port, not just a URL path. A DNS change can alter which service a private hostname reaches.
 
