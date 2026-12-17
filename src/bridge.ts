@@ -3,7 +3,7 @@
 export const bridge = String.raw`
 socat=$1; setpriv=$2; socket=$3; log=$4
 shift 4
-"$setpriv" --pdeathsig TERM "$socat" TCP-LISTEN:3128,bind=127.0.0.1,reuseaddr,fork "UNIX-CONNECT:$socket" >> "$log" 2>&1 &
+"$setpriv" --pdeathsig TERM env -u OSC7577_TOKEN -u PI_SANDBOX_OSC7577_TOKEN -u PI_SANDBOX_OSC7577_FAKE -u PI_SANDBOX_OSC7577_PROMPT -u PI_SANDBOX_OSC7577_EXTENSION "$socat" TCP-LISTEN:3128,bind=127.0.0.1,reuseaddr,fork "UNIX-CONNECT:$socket" >> "$log" 2>&1 &
 bridge=$!
 app=""
 trap 'if [[ -n $app ]]; then kill -TERM "$app" 2>/dev/null || :; wait "$app" 2>/dev/null || :; fi; kill -TERM "$bridge" 2>/dev/null || :; wait "$bridge" 2>/dev/null || :' EXIT

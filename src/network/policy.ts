@@ -119,7 +119,3 @@ export async function resolveHost(host: string, allowPrivate = false): Promise<{
   if (!result) throw new Error("no permitted public address");
   return result;
 }
-
-export function resolvePublic(host: string) {
-  return resolveHost(host);
-}

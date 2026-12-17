@@ -22,6 +22,10 @@ pi-sandbox [Pi arguments]
 
 Arguments are passed to Pi. For example, `pi-sandbox --version` shows the Pi version inside the sandbox.
 
+When a terminal supplies an OSC 7577 resume token, the launcher loads an internal Pi extension. It reports a `pi-sandbox` command for the active session, so resuming creates a new sandbox and system prompt. The terminal must be able to find `pi-sandbox` in its `PATH`. Pi determines which options to retain; for example, Pi 1.10.0 does not retain `--offline`. Current project policies apply on resume.
+
+The extension uses Pi's internal terminal implementation and may need updating for future Pi versions. The launcher gives Pi a temporary token, so a missing or failing extension cannot register Pi's original, unsandboxed resume command with the terminal. The real token is passed to the extension during startup; as with Pi extensions in general, load only trusted extensions. Outside the sandbox, this extension does nothing.
+
 ## Files and policy
 
 - `.sandbox` contains additional writable paths, one per line. It accepts absolute paths, paths relative to the project, and paths starting with `~/`. Empty lines and lines starting with `#` are ignored. Paths must exist.
@@ -42,4 +46,4 @@ The proxy resolves names on the host and connects to the selected address. It su
 
 ## Development and testing
 
-`bun run check` checks types. `bun run test` checks types, builds the executable, and runs unit and integration tests. The integration tests use real Bubblewrap, the built-in proxy, `socat`, `curl`, Python 3, and a virtual terminal; they do not require Pi credentials. They cover mounts, network rules, snapshots, exit codes, signals, and proxy cleanup.
+`bun run check` checks types. `bun run test` checks types, builds the executable, and runs unit and integration tests. The integration tests use real Bubblewrap, the built-in proxy, `socat`, `curl`, Python 3, and a virtual terminal; they do not require Pi credentials. They cover mounts, network rules, snapshots, exit codes, signals, and proxy cleanup. The resume integration test also uses Pi when it is available in `PATH`.

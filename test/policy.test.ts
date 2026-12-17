@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { authority, hostname, parseMcpPolicy, parsePolicy, publicAddress, resolveHost, resolvePublic } from "../src/network/policy";
+import { authority, hostname, parseMcpPolicy, parsePolicy, publicAddress, resolveHost } from "../src/network/policy";
 
 describe("policy", () => {
   test("parses exact hosts and ports, comments, IDNs and trailing dots", () => {
@@ -36,7 +36,7 @@ describe("policy", () => {
     }
   });
   test("rejects private resolution unless explicitly allowed", async () => {
-    await expect(resolvePublic("localhost")).rejects.toThrow("no permitted public address");
+    await expect(resolveHost("localhost")).rejects.toThrow("no permitted public address");
     await expect(resolveHost("127.0.0.1")).rejects.toThrow("address denied");
     expect(await resolveHost("127.0.0.1", true)).toEqual({ address: "127.0.0.1", family: 4 });
     expect(publicAddress((await resolveHost("localhost", true)).address)).toBe(false);

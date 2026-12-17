@@ -1,4 +1,7 @@
+import { randomBytes } from 'node:crypto';
 import { realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import resumeExtension from './resume-extension.js' with { type: 'text' };
 import { createWorkdir, prepare } from './config';
 import { sandboxArgs, sandboxPrompt } from './sandbox';
 import { launchProxy, stopProxy } from './proxy';
@@ -10,6 +13,8 @@ function command(name: string): string {
 }
 
 async function main(): Promise<number> {
+  const resumeToken = process.env.OSC7577_TOKEN;
+  delete process.env.OSC7577_TOKEN;
   let workdir = '';
   let proxy: Awaited<ReturnType<typeof launchProxy>> | null = null;
   let child: ReturnType<typeof Bun.spawn> | null = null;
@@ -31,6 +36,7 @@ async function main(): Promise<number> {
     workdir = createWorkdir();
     const config = prepare(project, home, workdir);
     writeFileSync(config.promptFile, sandboxPrompt(config), { mode: 0o600 });
+    if (resumeToken) writeFileSync(join(workdir, 'resume-extension.js'), resumeExtension, { mode: 0o600 });
     if (signalStatus) return signalStatus;
 
     proxy = await launchProxy(config);
@@ -38,10 +44,19 @@ async function main(): Promise<number> {
 
     console.log(`Entering sandbox for ${project}`);
     const env = { ...process.env };
+    for (const key of ['PI_SANDBOX_OSC7577_TOKEN', 'PI_SANDBOX_OSC7577_FAKE', 'PI_SANDBOX_OSC7577_PROMPT', 'PI_SANDBOX_OSC7577_EXTENSION']) delete env[key];
+    if (resumeToken) {
+      const fake = randomBytes(32).toString('hex');
+      env.OSC7577_TOKEN = fake;
+      env.PI_SANDBOX_OSC7577_TOKEN = resumeToken;
+      env.PI_SANDBOX_OSC7577_FAKE = fake;
+      env.PI_SANDBOX_OSC7577_PROMPT = join(config.privateDir, 'system-prompt.txt');
+      env.PI_SANDBOX_OSC7577_EXTENSION = join(config.privateDir, 'resume-extension.js');
+    }
     if (env.HERDR_ENV === '1') env.HERDR_AGENT = 'pi';
     else delete env.HERDR_AGENT;
     child = Bun.spawn(['env', '--default-signal=INT', '--default-signal=QUIT', commands.bwrap,
-      ...sandboxArgs(project, home, config, proxy.socket, commands, process.argv.slice(2))],
+      ...sandboxArgs(project, home, config, proxy.socket, commands, process.argv.slice(2), !!resumeToken)],
     { env, stdin: 'inherit', stdout: 'inherit', stderr: 'inherit' });
     if (signalStatus) { try { child.kill('SIGTERM'); } catch {} }
     const status = await child.exited;

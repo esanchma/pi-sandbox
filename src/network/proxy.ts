@@ -24,11 +24,13 @@ function errorResponse(response: ServerResponse, status: number, message: string
 export function createProxy(policy: Set<string>, log: Logger, resolve = resolveWithTimeout, mcpPolicy = new Set<string>()) {
   const connections = new Set<Socket>();
   const upstreams = new Set<Socket>();
+  const allowsPrivate = (target: string) => policy.has(`private ${target}`) || mcpPolicy.has(target);
+  const allows = (target: string) => policy.has(target) || allowsPrivate(target);
   let pendingLookups = 0;
   async function resolveLimited(host: string, target: string) {
     if (pendingLookups >= 128) throw new Error("too many pending DNS lookups");
     pendingLookups++;
-    try { return await resolve(host, policy.has(`private ${target}`) || mcpPolicy.has(target)); }
+    try { return await resolve(host, allowsPrivate(target)); }
     finally { pendingLookups--; }
   }
   const server = http.createServer({ maxHeaderSize: MAX_HEADERS }, async (req, res) => {
@@ -46,7 +48,7 @@ export function createProxy(policy: Set<string>, log: Logger, resolve = resolveW
       return;
     }
     const target = targetKey(host, port);
-    if (!policy.has(target) && !policy.has(`private ${target}`) && !mcpPolicy.has(target)) {
+    if (!allows(target)) {
       log(`DENY HTTP ${target}`);
       errorResponse(res, 403, "Destination denied");
       return;
@@ -95,7 +97,7 @@ export function createProxy(policy: Set<string>, log: Logger, resolve = resolveW
       rejectTunnel(socket, 400, "Bad Request");
       return;
     }
-    if (!policy.has(target) && !policy.has(`private ${target}`) && !mcpPolicy.has(target)) {
+    if (!allows(target)) {
       log(`DENY CONNECT ${target}`);
       rejectTunnel(socket, 403, "Forbidden");
       return;
